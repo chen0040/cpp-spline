@@ -18,16 +18,15 @@ void Bezier::_on_way_point_added()
 		return;
 	}
 
-	int new_control_point_index=_way_points.size() - 1;
+	int new_control_point_index=static_cast<int>(_way_points.size()) - 1;
+	Vector p0, p1, p2, p3;
 
 	if(new_control_point_index == 3)
 	{
-		for(int i=0; i<=_steps; i++)
-		{
-			double u=(double)i / (double)_steps;
-
-			add_node(interpolate(u, _way_points[0], _way_points[1], _way_points[2], _way_points[3]));
-		}
+		p0 = _way_points[0];
+		p1 = _way_points[1];
+		p2 = _way_points[2];
+		p3 = _way_points[3];
 	}
 	else
 	{
@@ -35,26 +34,46 @@ void Bezier::_on_way_point_added()
 		{
 			return;
 		}
-		
-		int pt=new_control_point_index - 2;
-		for(int i=0; i<=_steps; i++)
-		{
-			double u=(double)i / (double)_steps;
-			Vector point4=2 * _way_points[pt] - _way_points[pt-1];
 
-			add_node(interpolate(u, _way_points[pt], point4, _way_points[pt+1], _way_points[pt+2]));
-		}
+		int pt=new_control_point_index - 2;
+		p0 = _way_points[pt];
+		p1 = Vector(
+			2.0 * _way_points[pt].x - _way_points[pt - 1].x,
+			2.0 * _way_points[pt].y - _way_points[pt - 1].y,
+			2.0 * _way_points[pt].z - _way_points[pt - 1].z);
+		p2 = _way_points[pt + 1];
+		p3 = _way_points[pt + 2];
 	}
+
+	const Vector c3(
+		-p0.x + 3.0 * p1.x - 3.0 * p2.x + p3.x,
+		-p0.y + 3.0 * p1.y - 3.0 * p2.y + p3.y,
+		-p0.z + 3.0 * p1.z - 3.0 * p2.z + p3.z);
+	const Vector c2(
+		3.0 * p0.x - 6.0 * p1.x + 3.0 * p2.x,
+		3.0 * p0.y - 6.0 * p1.y + 3.0 * p2.y,
+		3.0 * p0.z - 6.0 * p1.z + 3.0 * p2.z);
+	const Vector c1(
+		-3.0 * p0.x + 3.0 * p1.x,
+		-3.0 * p0.y + 3.0 * p1.y,
+		-3.0 * p0.z + 3.0 * p1.z);
+
+	append_cubic_segment(p0, c1, c2, c3);
 }
 
 Vector Bezier::interpolate(double u, const Vector& P0, const Vector& P1, const Vector& P2, const Vector& P3)
 {
-	Vector point;
-	point=u*u*u*((-1) * P0 + 3 * P1 - 3 * P2 + P3);
-	point+=u*u*(3*P0 - 6 * P1+ 3 * P2);
-	point+=u*((-3) * P0 + 3 * P1);
-	point+=P0;
+	const double om = 1.0 - u;
+	const double om2 = om * om;
+	const double u2 = u * u;
+	const double b0 = om2 * om;
+	const double b1 = 3.0 * u * om2;
+	const double b2 = 3.0 * u2 * om;
+	const double b3 = u2 * u;
 
-	return point;
+	return Vector(
+		b0 * P0.x + b1 * P1.x + b2 * P2.x + b3 * P3.x,
+		b0 * P0.y + b1 * P1.y + b2 * P2.y + b3 * P3.y,
+		b0 * P0.z + b1 * P1.z + b2 * P2.z + b3 * P3.z);
 }
 

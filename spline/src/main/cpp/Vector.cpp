@@ -2,21 +2,6 @@
 #include <cmath>
 #include <sstream>
 
-Vector::Vector()
-: x(0)
-, y(0)
-, z(0)
-{
-
-}
-
-Vector::Vector(double _x, double _y, double _z)
-: x(_x)
-, y(_y)
-, z(_z)
-{
-}
-
 double Vector::length() const
 {
 	return sqrt(x*x + y* y + z*z);
@@ -109,22 +94,6 @@ Vector Vector::normalize() const
 	double vz= this->z / vl;
 
 	return Vector(vx, vy, vz);
-}
-
-Vector::Vector(const Vector& rhs)
-{
-	this->x=rhs.x;
-	this->y=rhs.y;
-	this->z=rhs.z;
-}
-
-Vector& Vector::operator=(const Vector& rhs)
-{
-	this->x=rhs.x;
-	this->y=rhs.y;
-	this->z=rhs.z;
-
-	return *this;
 }
 
 Vector& Vector::operator+=(const Vector& rhs)
