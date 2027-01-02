@@ -19,6 +19,7 @@ public:
 
 protected:
 	void add_node(const Vector& node);
+	void append_cubic_segment(const Vector& c0, const Vector& c1, const Vector& c2, const Vector& c3);
 	virtual void _on_way_point_added()=0;
 
 protected:

@@ -11,10 +11,8 @@ public:
 	double z;
 
 public:
-	Vector();
-	Vector(double _x, double _y, double _z);
-	Vector(const Vector& rhs);
-	Vector& operator=(const Vector& rhs);
+	Vector() : x(0), y(0), z(0) {}
+	Vector(double _x, double _y, double _z) : x(_x), y(_y), z(_z) {}
 
 public:
 	Vector cross(const Vector& rhs) const;
